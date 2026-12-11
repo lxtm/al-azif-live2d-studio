@@ -1,0 +1,17 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+.wrangler/
+.scratch/
+
+# OS & editor files
+.DS_Store
+*.log
+
+# Raw intermediate generation sheets & release archives (distributed via GitHub Releases)
+raw_nb3/
+raw_nb3_2x/
+raw_nb3_transparent/
+*.zip
+*.mp4
+assets-src/

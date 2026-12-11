@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "al-azif",
+  "order": 2,
+  "accent": "#C8102E",
+  "assetBase": "./characters/al-azif",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": [
+      "avatar.png",
+      "parts/face_base.png"
+    ],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "bangsShadow": {
+      "alpha": 0.14,
+      "offsetY": 8.5
+    }
+  },
+  "license": "CC-BY-NC-ND-4.0",
+  "i18n": {
+    "zh-CN": {
+      "name": "艾尔",
+      "studioTitle": "アル・アジフ",
+      "tagline": "魔导书少女 · 47 件花边连衣短裙与红飘带精模",
+      "featureHint": "浮空魔导翼板、一体化三层荷叶边连衣短裙与三段红色丝带联动",
+      "keywords": "艾尔 艾尔阿吉芙 斩魔大圣 demonbane al azif アル・アジフ 红飘带 花边 连衣短裙 魔导书 换角色 switch character"
+    },
+    "zh-TW": {
+      "name": "艾爾",
+      "studioTitle": "アル・アジフ",
+      "tagline": "魔導書少女 · 47 件花邊連衣短裙與紅飄帶精模",
+      "featureHint": "浮空魔導翼板、一體化三層荷葉邊連衣短裙與三段紅色絲帶聯動",
+      "keywords": "艾爾 艾爾阿吉芙 斬魔大聖 demonbane al azif アル・アジフ 紅飄帶 花邊 連衣短裙 魔導書 換角色 switch character"
+    },
+    "en": {
+      "name": "Al Azif",
+      "studioTitle": "アル・アジフ",
+      "tagline": "Necronomicon Grimoire · 47 Frill Dress & Ribbon Parts",
+      "featureHint": "Floating mechanical wings, one-piece tiered ruffled mini-dress & flowing crimson ribbons",
+      "keywords": "al azif demonbane necronomicon grimoire ribbons frills mini dress wings lavender emerald switch character"
+    },
+    "ja": {
+      "name": "アル・アジフ",
+      "studioTitle": "アル・アジフ",
+      "tagline": "魔導書少女 · 47パーツ（フリルワンピース＆赤リボン）",
+      "featureHint": "浮遊翼ユニット・一体型三段フリルワンピース・三段揺れ赤リボン連動",
+      "keywords": "アル・アジフ アルアジフ デモンベイン demonbane al azif 赤リボン フリル ワンピース キャラ切替"
+    },
+    "ko": {
+      "name": "알 아지프",
+      "studioTitle": "アル・アジフ",
+      "tagline": "마도서 소녀 · 47파츠 (프릴 원피스 & 붉은 리본)",
+      "featureHint": "부유 마도 날개, 일체형 3단 프릴 원피스 및 3단 붉은 리본 물리 연동",
+      "keywords": "알 아지프 데몬베인 demonbane al azif 붉은 리본 프릴 원피스 캐릭터 전환"
+    }
+  }
+}
