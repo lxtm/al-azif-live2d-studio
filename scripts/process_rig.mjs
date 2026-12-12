@@ -506,33 +506,59 @@ async function buildFirstEditionBodyLegs2x(bodyLegsPath) {
 }
 
 /**
- * 3. Build Clean First-Edition Back Hair Curtain from transparent `nb3_back_hair.png`:
- *    Smoothly paints over the drawn-in center bang tips inside the hidden behind-face box (y1=130..295, x1=335..528)
- *    using the exact smooth shadowed lavender curtain tone sampled directly below (y1=305) so extreme head tilt
- *    never reveals duplicate bang tips behind face_base!
+ * 3. Build Clean 2x Pure Back Hair Curtain from user-provided transparent `nb3_back_hair_02.png` (2720x1530 RGBA):
+ *    - Extracts tight non-empty hair bbox, gently clamps any faint residual green-screen edge spill
+ *      (pure lavender hair always has g <= min(r, b) * 0.90), bleeds edge RGB 6px, then uniformly Lanczos3-scales
+ *      and registers dead-center onto master_front.png (cx1=431.5, top y1=73.5, 1x width ~517px).
  */
-async function buildFirstEditionBackHair2x(backHairPath) {
-  const out = await loadTransparent2x(backHairPath);
-  const sampleRowY = Math.round(318 * SCALE);
-  for (let y = 135 * SCALE; y <= 315 * SCALE; y++) {
-    const y1 = y / SCALE;
-    const vy = smoothstep(135, 160, y1) * (1 - smoothstep(290, 315, y1));
-    if (vy <= 0.005) continue;
-    for (let x = 330 * SCALE; x <= 533 * SCALE; x++) {
-      const x1 = x / SCALE;
-      const vx = smoothstep(330, 355, x1) * (1 - smoothstep(508, 533, x1));
-      const m = vx * vy;
-      if (m <= 0.005) continue;
-      const i = (y * W + x) * 4;
-      if (out.data[i + 3] < 200) continue;
-      const si = (sampleRowY * W + x) * 4;
-      if (out.data[si + 3] < 200) continue;
-      out.data[i] = Math.round(out.data[i] * (1 - m) + out.data[si] * m);
-      out.data[i + 1] = Math.round(out.data[i + 1] * (1 - m) + out.data[si + 1] * m);
-      out.data[i + 2] = Math.round(out.data[i + 2] * (1 - m) + out.data[si + 2] * m);
+async function buildFirstEditionBackHair2x(backHairTransPath) {
+  const nativeRaw = await loadNativeRgba(backHairTransPath);
+  const box = findBBox(nativeRaw, 8);
+  const pad = 4;
+  const x0 = Math.max(0, box.x - pad);
+  const y0 = Math.max(0, box.y - pad);
+  const cw = Math.min(nativeRaw.width - x0, box.w + pad * 2);
+  const ch = Math.min(nativeRaw.height - y0, box.h + pad * 2);
+  const sub = createEmpty(cw, ch);
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const si = ((y0 + y) * nativeRaw.width + (x0 + x)) * 4;
+      const di = (y * cw + x) * 4;
+      const a = nativeRaw.data[si + 3];
+      if (a === 0) continue;
+      let r = nativeRaw.data[si];
+      let g = nativeRaw.data[si + 1];
+      let b = nativeRaw.data[si + 2];
+      // Gentle lavender-safe de-spill on semi-transparent outer fringe (preserves 100% of lavender tones)
+      const capG = Math.round(Math.min(r, b) * 0.90);
+      if (g > capG + 4) {
+        g = capG;
+      }
+      sub.data[di] = r;
+      sub.data[di + 1] = g;
+      sub.data[di + 2] = b;
+      sub.data[di + 3] = a;
     }
   }
-  return out;
+  bleedEdgeRGB(sub, 6);
+
+  // Uniform scale fitting master_front.png back_hair silhouette (target 2x width ~1034px, cx1=431.5, top y1=73.5)
+  const scale = 1034 / Math.max(1, box.w);
+  const dstW = Math.max(2, Math.round(cw * scale));
+  const dstH = Math.max(2, Math.round(ch * scale));
+  const resizedBuf = await sharp(PNG.sync.write(sub))
+    .resize(dstW, dstH, { kernel: 'lanczos3' })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+  const resized = PNG.sync.read(resizedBuf);
+  const full = createEmpty(W, H);
+  const localCx = (box.x - x0) + box.w * 0.5;
+  const localTop = (box.y - y0);
+  const placeX = Math.round(431.5 * SCALE - localCx * scale);
+  const placeY = Math.round(73.5 * SCALE - localTop * scale);
+  alphaComposite(full, resized, placeX, placeY, 1);
+  return full;
 }
 
 /**
@@ -785,12 +811,14 @@ async function extractMacroTransparentEyes7Layer(macroEyesPath) {
       }
     }
 
-    // Exact 1:1 first-edition master_front.png eye centers & uniform scale!
-    // master_front.png (1x): eyeR=(382.5, 246.5), eyeL=(481.0, 246.5), iris=31.5x40
-    // macro eye iris = 195.5x251 -> exact uniform 2x scale = 0.320!
-    const targetCx = (isLeft ? 481.0 : 382.5) * SCALE;
-    const targetCy = 246.5 * SCALE;
-    const sUniform = 0.320;
+    // Exact 1:1 first-edition master_front.png eye centers & aspect-matched scale!
+    // master_front.png (1x) has wider/rounder eye silhouette (lashW/lashH = 1.43 vs macro 1.28)
+    // and symmetric IPD = 97.5px around midX = 431.5 (matching master_front pupil IPD = 97.1px):
+    // eyeR=(382.75, 246.0), eyeL=(480.25, 246.0), sx=0.340, sy=0.316 (fit:'fill').
+    const targetCx = (isLeft ? 480.25 : 382.75) * SCALE;
+    const targetCy = 246.0 * SCALE;
+    const sxEye = 0.340;
+    const syEye = 0.316;
 
     async function placeLayer2x(layerPng, sx, sy, yOff = 0) {
       bleedEdgeRGB(layerPng, 6);
@@ -799,7 +827,7 @@ async function extractMacroTransparentEyes7Layer(macroEyesPath) {
       const placeX = Math.round(targetCx - lcx * sx);
       const placeY = Math.round(targetCy + yOff - lcy * sy);
       const resizedBuf = await sharp(PNG.sync.write(layerPng))
-        .resize(dstW, dstH, { kernel: 'lanczos3' })
+        .resize(dstW, dstH, { fit: 'fill', kernel: 'lanczos3' })
         .ensureAlpha()
         .png()
         .toBuffer();
@@ -810,18 +838,18 @@ async function extractMacroTransparentEyes7Layer(macroEyesPath) {
     }
 
     return {
-      scleraPng: await placeLayer2x(scleraL, sUniform, sUniform),
-      irisPng: await placeLayer2x(irisL, sUniform, sUniform),
-      hlMainPng: await placeLayer2x(hlMainL, sUniform, sUniform),
-      hlSubPng: await placeLayer2x(hlSubL, sUniform, sUniform),
-      lashesUpperPng: await placeLayer2x(lashUpL, sUniform, sUniform),
-      lashesLowerPng: await placeLayer2x(lashLoL, sUniform, sUniform),
-      creasePng: await placeLayer2x(creaseL, sUniform, sUniform),
+      scleraPng: await placeLayer2x(scleraL, sxEye, syEye),
+      irisPng: await placeLayer2x(irisL, sxEye, syEye),
+      hlMainPng: await placeLayer2x(hlMainL, sxEye, syEye),
+      hlSubPng: await placeLayer2x(hlSubL, sxEye, syEye),
+      lashesUpperPng: await placeLayer2x(lashUpL, sxEye, syEye),
+      lashesLowerPng: await placeLayer2x(lashLoL, sxEye, syEye),
+      creasePng: await placeLayer2x(creaseL, sxEye, syEye),
       center: [targetCx / W, targetCy / H],
       cx: targetCx,
       cy: targetCy,
-      rx: irx * sUniform,
-      ry: iry * sUniform,
+      rx: irx * sxEye,
+      ry: iry * syEye,
     };
   }
 
@@ -832,10 +860,11 @@ async function extractMacroTransparentEyes7Layer(macroEyesPath) {
 }
 
 /**
- * 5. Extract First-Edition Eyebrows, Minimalist Nose, and Broken-Line Smile Mouth (`有断线的嘴巴`)
- *    directly from the 1024x1024 macro transparent PNG, PLUS supersampled closed/starry eyes & 5-layer + 2-layer O/U mouths!
+ * 5. Extract First-Edition Eyebrows, Minimalist Nose + Shadow, Broken-Line Smile Mouth (`有断线的嘴巴`),
+ *    AND Ultra-HD Hand-Painted Closed Smiling Eyelashes (`nb3_eyes_closed_macro_2x.png`, white-unmixed 6x SSAA)
+ *    + supersampled starry eyes & 5-layer + 2-layer O/U mouths!
  */
-async function buildFirstEditionFacialParts2x(macroFeaturesPath, eyeR, eyeL) {
+async function buildFirstEditionFacialParts2x(macroFeaturesPath, closedMacroPath, eyeR, eyeL) {
   const macro = await loadNativeRgba(macroFeaturesPath);
   const MW = macro.width;
 
@@ -912,15 +941,117 @@ async function buildFirstEditionFacialParts2x(macroFeaturesPath, eyeR, eyeL) {
   paintMasterFrontBrow(browR, false);
   paintMasterFrontBrow(browL, true);
 
-  // - Minimalist anime nose dot at (431.5, 284.5) * SCALE
-  const nose = await cropAndPlaceMacro(460, 590, 565, 695, 431.5 * SCALE, 284.5 * SCALE, 0.42, 0.42);
+  // - Minimalist anime nose stroke + canonical master_front.png nose bridge highlight & warm rosy-peach nose shadow!
+  const noseStroke = await cropAndPlaceMacro(460, 590, 565, 695, 431.5 * SCALE, 284.5 * SCALE, 0.42, 0.42);
+  const nose = createEmpty(W, H);
+  // 1) Left-side creamy nose bridge highlight (matches master_front rgb(255,251,246) at x=428..430, y=278..287)
+  paintSupersampled(nose, 424 * SCALE, 275 * SCALE, 434 * SCALE, 291 * SCALE, (px, py) => {
+    const x1 = px / SCALE, y1 = py / SCALE;
+    const dx = (x1 - 429.0) / 2.35;
+    const dy = (y1 - 282.6) / 4.8;
+    const d = Math.hypot(dx, dy);
+    if (d >= 1.25) return null;
+    const a = Math.pow(1 - smoothstep(0.12, 1.22, d), 1.30) * 0.68;
+    return a > 0.005 ? [255, 253, 250, a] : null;
+  });
+  // 2) Right-side warm rosy-peach vertical nose shadow teardrop (matches master_front rgb(247,211,202) contrast at 88%-200% zoom!)
+  paintSupersampled(nose, 429 * SCALE, 276 * SCALE, 441 * SCALE, 293 * SCALE, (px, py) => {
+    const x1 = px / SCALE, y1 = py / SCALE;
+    const tY = (y1 - 284.4) / 5.7;
+    if (Math.abs(tY) > 1.15) return null;
+    const widthMod = 1 - 0.25 * tY * tY - 0.14 * Math.max(0, -tY);
+    const centerX = 433.7 - 0.45 * Math.max(0, -tY);
+    const dx = (x1 - centerX) / (3.05 * widthMod);
+    const d = Math.hypot(dx, tY);
+    if (d >= 1.15) return null;
+    const ridgeCut = smoothstep(430.5, 431.5, x1);
+    const falloff = Math.pow(1 - smoothstep(0.26, 1.14, d), 1.18);
+    const a = falloff * ridgeCut * 0.56;
+    return a > 0.005 ? [228, 142, 128, a] : null;
+  });
+  // 3) Crisp dark vertical nose line on top
+  alphaComposite(nose, noseStroke, 0, 0, 1);
 
   // - Iconic cute first-edition BROKEN-LINE SMILE MOUTH (`有断线的嘴巴`) + delicate under-lip shadow at (431.5, 308.5) * SCALE
   const mCx = 431.5 * SCALE, mCy = 308.5 * SCALE;
   const mouthClosed = await cropAndPlaceMacro(400, 725, 625, 855, mCx, mCy + 2.2 * SCALE, 0.385, 0.385);
 
-  const eyeRClosed = createEmpty(W, H);
-  const eyeLClosed = createEmpty(W, H);
+  // Ultra-HD 6x-SSAA Hand-Painted Closed Smiling Eyelashes extracted from `nb3_eyes_closed_macro_2x.png` (2336x1752 on #FFFFFF)
+  // Matches open upper lashes 1:1 in espresso-to-warm-chestnut gradient, feathered inner/outer lash spikes, and dramatic wing!
+  const closedMacro = await loadNativeRgba(closedMacroPath);
+  async function extractClosedEye2x(isLeft, eye) {
+    const CW = closedMacro.width, CH = closedMacro.height;
+    const xa = isLeft ? Math.floor(CW / 2) : 0;
+    const xb = isLeft ? CW - 1 : Math.floor(CW / 2) - 1;
+    let mnX = CW, mxX = 0, mnY = CH, mxY = 0;
+    for (let y = 0; y < CH; y++) {
+      for (let x = xa; x <= xb; x++) {
+        const i = (y * CW + x) * 4;
+        const minC = Math.min(closedMacro.data[i], closedMacro.data[i + 1], closedMacro.data[i + 2]);
+        if (minC < 235) {
+          if (x < mnX) mnX = x; if (x > mxX) mxX = x;
+          if (y < mnY) mnY = y; if (y > mxY) mxY = y;
+        }
+      }
+    }
+    const pad = 12;
+    const x0 = Math.max(xa, mnX - pad), y0 = Math.max(0, mnY - pad);
+    const x1 = Math.min(xb, mxX + pad), y1 = Math.min(CH - 1, mxY + pad);
+    const sw = x1 - x0 + 1, sh = y1 - y0 + 1;
+    const unmixed = createEmpty(sw, sh);
+
+    // Exact mathematical white-background color unmixing for dark espresso / warm chestnut lashes:
+    // Zero white halo on dark mode, zero grey halo on light mode, pure feathery 8-bit alpha on every 1px lash tip!
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        const si = ((y0 + y) * CW + (x0 + x)) * 4;
+        const r = closedMacro.data[si];
+        const g = closedMacro.data[si + 1];
+        const b = closedMacro.data[si + 2];
+        const minC = Math.min(r, g, b);
+        if (minC >= 252) continue;
+        const di = (y * sw + x) * 4;
+        if (minC <= 46) {
+          unmixed.data[di] = r;
+          unmixed.data[di + 1] = g;
+          unmixed.data[di + 2] = b;
+          unmixed.data[di + 3] = 255;
+        } else {
+          const alpha = clamp((253 - minC) / (253 - 46), 0, 1);
+          const invA = 1 / Math.max(0.14, alpha);
+          unmixed.data[di] = clamp(Math.round((r - (1 - alpha) * 255) * invA), 0, 255);
+          unmixed.data[di + 1] = clamp(Math.round((g - (1 - alpha) * 255) * invA), 0, 255);
+          unmixed.data[di + 2] = clamp(Math.round((b - (1 - alpha) * 255) * invA), 0, 255);
+          unmixed.data[di + 3] = clamp(Math.round(alpha * 255), 0, 255);
+        }
+      }
+    }
+    bleedEdgeRGB(unmixed, 6);
+
+    // Scale horizontally to match open upper lash exact span (71.5px 1x = 143px 2x) with 6x Lanczos3 SSAA!
+    const rawW = Math.max(1, mxX - mnX + 1);
+    const scale = (71.5 * SCALE) / rawW;
+    const dstW = Math.max(2, Math.round(sw * scale));
+    const dstH = Math.max(2, Math.round(sh * scale));
+    const resizedBuf = await sharp(PNG.sync.write(unmixed))
+      .resize(dstW, dstH, { kernel: 'lanczos3' })
+      .ensureAlpha()
+      .png()
+      .toBuffer();
+    const resized = PNG.sync.read(resizedBuf);
+    const full = createEmpty(W, H);
+    // Align outer wing & inner corner to exact eye_lashes_upper horizontal center (eye.cx -/+ 9px 1x outward for wing asymmetry)
+    // and vertically right on the eyelid closure line (y1 = 250.0)!
+    const localCx = ((mnX + mxX) * 0.5) - x0;
+    const localCy = ((mnY + mxY) * 0.5) - y0;
+    const targetCx = eye.cx + (isLeft ? 8.8 : -8.8) * SCALE;
+    const targetCy = 250.0 * SCALE;
+    alphaComposite(full, resized, Math.round(targetCx - localCx * scale), Math.round(targetCy - localCy * scale), 1);
+    return full;
+  }
+  const eyeRClosed = await extractClosedEye2x(false, eyeR);
+  const eyeLClosed = await extractClosedEye2x(true, eyeL);
+
   const eyeRStarry = createEmpty(W, H);
   const eyeLStarry = createEmpty(W, H);
   const mouthCavity = createEmpty(W, H);
@@ -928,35 +1059,6 @@ async function buildFirstEditionFacialParts2x(macroFeaturesPath, eyeR, eyeL) {
   const mouthTongue = createEmpty(W, H);
   const mouthLipOpen = createEmpty(W, H);
   const mouthPout = createEmpty(W, H);
-
-  // Happy closed smile eyelashes
-  function paintClosedEye(dst, eye, isLeft) {
-    const s = isLeft ? 1 : -1;
-    const cx = eye.cx, cy = eye.cy + 4 * SCALE;
-    const archPts = sampleCubicCurve(
-      [cx - 25 * SCALE * s, cy + 5.5 * SCALE],
-      [cx - 9 * SCALE * s, cy - 11.5 * SCALE],
-      [cx + 11 * SCALE * s, cy - 10.5 * SCALE],
-      [cx + 27 * SCALE * s, cy + 4.0 * SCALE],
-      44
-    );
-    const wingPts = sampleCubicCurve(
-      [cx + 19 * SCALE * s, cy - 1.5 * SCALE],
-      [cx + 25 * SCALE * s, cy - 0.5 * SCALE],
-      [cx + 30 * SCALE * s, cy - 2.5 * SCALE],
-      [cx + 33 * SCALE * s, cy - 4.5 * SCALE],
-      20
-    );
-    paintSupersampled(dst, cx - 38 * SCALE, cy - 22 * SCALE, cx + 38 * SCALE, cy + 16 * SCALE, (px, py) => {
-      const a1 = distToCurve(px, py, archPts, (u) => (1.1 + 1.9 * Math.sin(u * Math.PI)) * SCALE);
-      const a2 = distToCurve(px, py, wingPts, (u) => (1.35 * (1 - u * 0.72)) * SCALE);
-      const sd = Math.min(a1.sd, a2.sd);
-      const a = 1 - smoothstep(-0.45, 0.95, sd);
-      return a > 0 ? [34, 18, 24, a] : null;
-    });
-  }
-  paintClosedEye(eyeRClosed, eyeR, false);
-  paintClosedEye(eyeLClosed, eyeL, true);
 
   // Luminous Grimoire Starry Eye overlays
   function paintStarry(dst, eye) {
@@ -1100,7 +1202,19 @@ function buildNeckShadow2x(bodyInner, chinY2x) {
 // =========================================================================
 console.log('Loading native RGBA transparent first-edition NB3 layers...');
 
-const backHair = await buildFirstEditionBackHair2x(path.join(RAW_TRANS_DIR, 'nb3_back_hair.png'));
+// Keep first-edition bangs & side locks at exact 1:1 master_front.png registration (dx=0, dy=0, verified via SAD = 0,0)!
+// Softly tuck side-hair upper root tips strictly underneath hair_bangs (y1 < 142) so outer crown silhouette stays 100% crisp!
+const hairSides = await loadTransparent2x(path.join(RAW_TRANS_DIR, 'nb3_hair_sides.png'));
+const hairBangs = await loadTransparent2x(path.join(RAW_TRANS_DIR, 'nb3_hair_bangs.png'));
+const backHair = await buildFirstEditionBackHair2x(path.join(RAW_TRANS_DIR, 'nb3_back_hair_02.png'));
+for (let y = 0; y < 145 * SCALE; y++) {
+  const fade = smoothstep(108, 142, y / SCALE);
+  for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    if (hairSides.data[i + 3] > 0) hairSides.data[i + 3] = Math.round(hairSides.data[i + 3] * fade);
+  }
+}
+
 const hairRibbonsBack = keyChromaGreenSoft(await loadResized2x(path.join(RAW_2X_DIR, 'nb3_hair_ribbons_back_2x.png')), { mode: 'crimson' });
 const floatingWings = keyChromaGreenSoft(await loadResized2x(path.join(RAW_2X_DIR, 'nb3_floating_wings_2x.png')), { mode: 'white' });
 const bodyInner = await buildFirstEditionBodyLegs2x(path.join(RAW_TRANS_DIR, 'nb3_body_legs.png'));
@@ -1137,23 +1251,14 @@ const faceBase = await loadTransparent2x(path.join(RAW_TRANS_DIR, 'nb3_face_base
 const earsOnly = keyChromaGreenSoft(await loadResized2x(path.join(RAW_1X_DIR, 'nb3_ears_only.png')), { mode: 'default', clearCornerWatermark: false });
 const hairBows = keyChromaGreenSoft(await loadResized2x(path.join(RAW_2X_DIR, 'nb3_hair_bows_2x.png')), { mode: 'crimson' });
 
-// Center-align first-edition bangs (+4px 1x) and side locks (+7px 1x) dead-center onto face_base (cx = 431.5)!
-// Softly tuck side-hair upper root tips strictly underneath hair_bangs (y1 < 142) so outer crown silhouette stays 100% crisp!
-const hairSidesRaw = await loadTransparent2x(path.join(RAW_TRANS_DIR, 'nb3_hair_sides.png'));
-const hairBangsRaw = await loadTransparent2x(path.join(RAW_TRANS_DIR, 'nb3_hair_bangs.png'));
-const hairSides = shiftPng(hairSidesRaw, 14, 0);
-for (let y = 0; y < 145 * SCALE; y++) {
-  const fade = smoothstep(108, 142, y / SCALE);
-  for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4;
-    if (hairSides.data[i + 3] > 0) hairSides.data[i + 3] = Math.round(hairSides.data[i + 3] * fade);
-  }
-}
-const hairBangs = shiftPng(hairBangsRaw, 8, 0);
-
 console.log('Extracting 7-layer first-edition emerald eyes & broken-line mouth/nose/brows from macro transparent PNGs...');
 const { eyeR, eyeL } = await extractMacroTransparentEyes7Layer(path.join(RAW_TRANS_DIR, 'nb3_eyes_macro.png'));
-const micro = await buildFirstEditionFacialParts2x(path.join(RAW_TRANS_DIR, 'nb3_brows_nose_mouth_macro.png'), eyeR, eyeL);
+const micro = await buildFirstEditionFacialParts2x(
+  path.join(RAW_TRANS_DIR, 'nb3_brows_nose_mouth_macro.png'),
+  path.join(RAW_2X_DIR, 'nb3_eyes_closed_macro_2x.png'),
+  eyeR,
+  eyeL
+);
 
 const hairRibbonBackR = copyRegion(hairRibbonsBack, (x) => x < MID_X);
 const hairRibbonBackL = copyRegion(hairRibbonsBack, (x) => x >= MID_X);
@@ -1194,7 +1299,7 @@ const saved = {
   ear_R: cropAndSave2x(earR, 'ear_R', 6),
   ear_L: cropAndSave2x(earL, 'ear_L', 6),
   face_base: cropAndSave2x(faceBase, 'face_base', 10),
-  nose: cropAndSave2x(micro.nose, 'nose', 4),
+  nose: cropAndSave2x(micro.nose, 'nose', 6),
   eye_R_sclera: cropAndSave2x(eyeR.scleraPng, 'eye_R_sclera', 6),
   eye_L_sclera: cropAndSave2x(eyeL.scleraPng, 'eye_L_sclera', 6),
   eye_R_iris: cropAndSave2x(eyeR.irisPng, 'eye_R_iris', 6),

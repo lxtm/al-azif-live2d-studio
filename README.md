@@ -36,7 +36,7 @@ Zero-SDK browser-native WebGL2 Live2D Studio & 47-part 2× Ultra-HD Character Pa
   - 背后红发带绕过双臂后自然向腰后收束，无多余垂尾外露；
   - 腕部红蝴蝶结与长飘带（`wrist_ribbon_R/L`）位于手部后方、袖套紧身红环带随手臂刚性联动，确保任意物理摆动帧下五指始终位于红丝带前方；
   - 纤细双臂内置隐藏式球形肩窝余量，大幅度摆臂与转体时蕾丝肩口依然严丝合缝。
-- **精细面部与口型**：5× 宏观真透明拆分的 7 层翡翠眼（眼白 Stencil 蒙版、翡翠虹膜、双高光、魔导星芒、上下睫毛、独立双眼皮、闭眼微笑）、72px 原设透眉、原设断线微笑嘴型、5 层 Stencil A/I/E 张口以及匹配双层渐变（无牙无黑点）的 O/U 圆唇。
+- **精细面部、发层与口型**：5× 宏观真透明拆分的 7 层翡翠眼（眼白 Stencil 蒙版、翡翠虹膜、双高光、魔导星芒、上下睫毛、独立双眼皮），6× 宏观手绘渐变羽翼闭眼微笑睫毛、1:1 下眼睑联动开合、72px 原设透眉、暖桃粉鼻影与鼻梁微高光、对称居中前发与纯净独立后发幕布、原设断线微笑嘴型、5 层 Stencil A/I/E 张口以及匹配双层渐变（无牙无黑点）的 O/U 圆唇。
 - **100% 本地隐私面捕**：内置离线 MediaPipe WASM 与 FaceLandmarker 模型，支持实时 ARKit 52 面部表情驱动、隐私线框画中画、桌面端与移动端触控手势。
 
 ---
@@ -44,7 +44,7 @@ Zero-SDK browser-native WebGL2 Live2D Studio & 47-part 2× Ultra-HD Character Pa
 ## 快速下载与运行 / Download & Quick Start
 
 ### 方式一：直接下载静态成品包（推荐，免安装编译）
-1. 前往本仓库右侧 **[Releases (`v1.0.0`)](https://github.com/lxtm/al-azif-live2d-studio/releases)** 下载 `al-azif-live2d-studio-static.zip` 并解压。
+1. 前往本仓库右侧 **[Releases（最新 `v1.1.0`）](https://github.com/lxtm/al-azif-live2d-studio/releases/latest)** 下载 `al-azif-live2d-studio-static.zip` 并解压。
 2. 在解压目录启动任意本地 HTTP 静态服务（注意：不可直接双击 `index.html`，否则浏览器会因 `file://` 跨域策略拦截贴图与摄像头权限）：
    ```bash
    npx serve .

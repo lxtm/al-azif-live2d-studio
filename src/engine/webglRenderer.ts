@@ -965,7 +965,7 @@ export class Live2DWebGLRenderer {
         const closeAmt = Math.max(0, 1 - open);
         const wideAmt = Math.max(0, open - 1);
         const dropCurve = evalBezierPath1D(u, 0.55, 1.12, 1.12, 0.55);
-        y += closeAmt * 18.0 * dropCurve - wideAmt * 4.5 * dropCurve;
+        y += closeAmt * 23.5 * dropCurve - wideAmt * 18.0 * dropCurve;
 
         if (smile > 0.01) {
           const smileArc = evalBezierPath1D(u, 0.15, -0.45, -0.45, 0.15);
@@ -981,11 +981,28 @@ export class Live2DWebGLRenderer {
         [x, y] = applyHeadTransform(x, y, 0.73, 0.69, 0.05);
       } else if (id === 'eye_L_lashes_lower' || id === 'eye_R_lashes_lower') {
         const isLeft = id === 'eye_L_lashes_lower';
+        const open = isLeft ? openL : openR;
         const smile = isLeft ? smileL : smileR;
-        const eyeCx = b.x + b.w * 0.5;
-        // Locked 1:1 to sclera lower arch (-4.2px) so zero iris chop or gap!
-        const arch = evalBezierPath1D(u, 0.1, 1.0, 1.0, 0.1);
-        y -= smile * 4.2 * arch;
+        const scleraPart = this.partMap.get(isLeft ? 'eye_L_sclera' : 'eye_R_sclera');
+        const scleraB = scleraPart ? scleraPart.meta.bounds : b;
+        const eyeCx = scleraB.x + scleraB.w * 0.5;
+        const scleraCy = scleraB.y + scleraB.h * 0.58;
+        const lidScaleY = 0.05 + Math.max(0.04, open) * 0.95;
+
+        // Track eye_sclera's exact lower eyelid motion across full open [0..1.25] range
+        // while keeping the delicate lower lash stroke thickness crisp & unbroken!
+        const lashCenterY = b.y + b.h * 0.53;
+        const targetCenterY = scleraCy + (lashCenterY - scleraCy) * lidScaleY;
+        const strokeKeepY = 0.72 + 0.28 * Math.min(1.15, lidScaleY);
+        y = targetCenterY + (y - lashCenterY) * strokeKeepY;
+
+        // Locked 1:1 to sclera lower smile arch using sclera's normalized coordinates
+        if (smile > 0.01) {
+          const uSclera = Math.max(0, Math.min(1, (bx0 - scleraB.x) / Math.max(1, scleraB.w)));
+          const vSclera = Math.max(0.5, Math.min(1, (lashCenterY - scleraB.y) / Math.max(1, scleraB.h)));
+          const arch = evalBezierPath1D(uSclera, 0, 1.0, 1.0, 0);
+          y -= smile * 4.2 * arch * ((vSclera - 0.50) / 0.50);
+        }
 
         const sideSign = isLeft ? 1 : -1;
         x = eyeCx + (x - eyeCx) * (1 - Math.max(0, -ax * sideSign) * 0.10);

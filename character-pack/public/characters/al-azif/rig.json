@@ -13,12 +13,12 @@
     396
   ],
   "eyeLCenter": [
-    481,
-    246.5
+    480.3,
+    246
   ],
   "eyeRCenter": [
-    382.5,
-    246.5
+    382.8,
+    246
   ],
   "mouthCenter": [
     431.5,
@@ -55,9 +55,9 @@
       "src": "./characters/al-azif/parts/back_hair.png",
       "bounds": {
         "x": 161,
-        "y": 55,
-        "w": 542,
-        "h": 1092
+        "y": 62,
+        "w": 541,
+        "h": 1064
       },
       "visible": true,
       "opacity": 1
@@ -385,10 +385,10 @@
       "meshRows": 2,
       "src": "./characters/al-azif/parts/nose.png",
       "bounds": {
-        "x": 426,
-        "y": 278,
-        "w": 11,
-        "h": 13
+        "x": 420,
+        "y": 271,
+        "w": 23,
+        "h": 26
       },
       "visible": true,
       "opacity": 1
@@ -400,16 +400,16 @@
       "group": "face",
       "zIndex": 16,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 8,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_R_sclera.png",
       "bounds": {
-        "x": 350,
+        "x": 348,
         "y": 218,
-        "w": 61,
+        "w": 65,
         "h": 55
       },
       "visible": true,
@@ -422,16 +422,16 @@
       "group": "face",
       "zIndex": 17,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 8,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_L_sclera.png",
       "bounds": {
-        "x": 452,
+        "x": 450,
         "y": 218,
-        "w": 62,
+        "w": 64,
         "h": 55
       },
       "visible": true,
@@ -444,17 +444,17 @@
       "group": "face",
       "zIndex": 18,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 6,
       "meshRows": 6,
       "src": "./characters/al-azif/parts/eye_R_iris.png",
       "bounds": {
-        "x": 360,
+        "x": 359,
         "y": 219,
-        "w": 46,
-        "h": 54
+        "w": 48,
+        "h": 53
       },
       "visible": true,
       "opacity": 1,
@@ -467,16 +467,16 @@
       "group": "face",
       "zIndex": 19,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 6,
       "meshRows": 6,
       "src": "./characters/al-azif/parts/eye_L_iris.png",
       "bounds": {
-        "x": 458,
+        "x": 456,
         "y": 219,
-        "w": 46,
+        "w": 48,
         "h": 54
       },
       "visible": true,
@@ -490,17 +490,17 @@
       "group": "face",
       "zIndex": 20,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_R_highlight_sub.png",
       "bounds": {
-        "x": 366,
-        "y": 247,
-        "w": 34,
-        "h": 22
+        "x": 365,
+        "y": 246,
+        "w": 36,
+        "h": 23
       },
       "visible": true,
       "opacity": 1,
@@ -513,17 +513,17 @@
       "group": "face",
       "zIndex": 21,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_L_highlight_sub.png",
       "bounds": {
-        "x": 464,
-        "y": 247,
-        "w": 34,
-        "h": 22
+        "x": 462,
+        "y": 246,
+        "w": 36,
+        "h": 23
       },
       "visible": true,
       "opacity": 1,
@@ -536,17 +536,17 @@
       "group": "face",
       "zIndex": 22,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_R_highlight_main.png",
       "bounds": {
-        "x": 364,
+        "x": 362,
         "y": 225,
-        "w": 36,
-        "h": 39
+        "w": 39,
+        "h": 38
       },
       "visible": true,
       "opacity": 1,
@@ -559,16 +559,16 @@
       "group": "face",
       "zIndex": 23,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 4,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_L_highlight_main.png",
       "bounds": {
-        "x": 462,
+        "x": 461,
         "y": 226,
-        "w": 39,
+        "w": 40,
         "h": 39
       },
       "visible": true,
@@ -582,8 +582,8 @@
       "group": "face",
       "zIndex": 24,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 4,
       "meshRows": 4,
@@ -592,7 +592,7 @@
         "x": 362,
         "y": 227,
         "w": 41,
-        "h": 42
+        "h": 41
       },
       "visible": true,
       "opacity": 1,
@@ -605,8 +605,8 @@
       "group": "face",
       "zIndex": 25,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 4,
       "meshRows": 4,
@@ -614,8 +614,8 @@
       "bounds": {
         "x": 460,
         "y": 227,
-        "w": 42,
-        "h": 42
+        "w": 41,
+        "h": 41
       },
       "visible": true,
       "opacity": 1,
@@ -628,16 +628,16 @@
       "group": "face",
       "zIndex": 26,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 6,
       "meshRows": 2,
       "src": "./characters/al-azif/parts/eye_R_lashes_lower.png",
       "bounds": {
-        "x": 360,
-        "y": 258,
-        "w": 41,
+        "x": 359,
+        "y": 257,
+        "w": 44,
         "h": 16
       },
       "visible": true,
@@ -650,17 +650,17 @@
       "group": "face",
       "zIndex": 27,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 6,
       "meshRows": 2,
       "src": "./characters/al-azif/parts/eye_L_lashes_lower.png",
       "bounds": {
-        "x": 462,
+        "x": 460,
         "y": 257,
-        "w": 41,
-        "h": 18
+        "w": 44,
+        "h": 17
       },
       "visible": true,
       "opacity": 1
@@ -672,17 +672,17 @@
       "group": "face",
       "zIndex": 28,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 8,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_R_lashes_upper.png",
       "bounds": {
-        "x": 334,
+        "x": 331,
         "y": 212,
-        "w": 81,
-        "h": 53
+        "w": 86,
+        "h": 52
       },
       "visible": true,
       "opacity": 1
@@ -694,17 +694,17 @@
       "group": "face",
       "zIndex": 29,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 8,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_L_lashes_upper.png",
       "bounds": {
-        "x": 449,
+        "x": 446,
         "y": 213,
-        "w": 81,
-        "h": 52
+        "w": 86,
+        "h": 51
       },
       "visible": true,
       "opacity": 1
@@ -716,8 +716,8 @@
       "group": "face",
       "zIndex": 30,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 6,
       "meshRows": 2,
@@ -725,7 +725,7 @@
       "bounds": {
         "x": 371,
         "y": 211,
-        "w": 43,
+        "w": 45,
         "h": 21
       },
       "visible": true,
@@ -738,16 +738,16 @@
       "group": "face",
       "zIndex": 31,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 6,
       "meshRows": 2,
       "src": "./characters/al-azif/parts/eye_L_crease.png",
       "bounds": {
-        "x": 450,
+        "x": 447,
         "y": 211,
-        "w": 42,
+        "w": 45,
         "h": 21
       },
       "visible": true,
@@ -760,17 +760,17 @@
       "group": "face",
       "zIndex": 32,
       "pivot": [
-        382.5,
-        246.5
+        382.8,
+        246
       ],
       "meshCols": 8,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_R_closed.png",
       "bounds": {
-        "x": 342,
+        "x": 331,
         "y": 234,
-        "w": 73,
-        "h": 30
+        "w": 85,
+        "h": 32
       },
       "visible": true,
       "opacity": 1
@@ -782,17 +782,17 @@
       "group": "face",
       "zIndex": 33,
       "pivot": [
-        481,
-        246.5
+        480.3,
+        246
       ],
       "meshCols": 8,
       "meshRows": 4,
       "src": "./characters/al-azif/parts/eye_L_closed.png",
       "bounds": {
-        "x": 448,
+        "x": 447,
         "y": 234,
-        "w": 73,
-        "h": 30
+        "w": 84,
+        "h": 32
       },
       "visible": true,
       "opacity": 1
@@ -1033,7 +1033,7 @@
       "meshRows": 14,
       "src": "./characters/al-azif/parts/hair_side_R.png",
       "bounds": {
-        "x": 288,
+        "x": 281,
         "y": 100,
         "w": 129,
         "h": 487
@@ -1055,7 +1055,7 @@
       "meshRows": 14,
       "src": "./characters/al-azif/parts/hair_side_L.png",
       "bounds": {
-        "x": 444,
+        "x": 437,
         "y": 100,
         "w": 133,
         "h": 487
@@ -1077,7 +1077,7 @@
       "meshRows": 12,
       "src": "./characters/al-azif/parts/hair_bangs.png",
       "bounds": {
-        "x": 285,
+        "x": 281,
         "y": 57,
         "w": 295,
         "h": 254
